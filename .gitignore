@@ -1,0 +1,61 @@
+### ASP.NET Core ###
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.rsuser
+*.csproj.user
+
+# Build Artifacts
+project.lock.json
+project.fragment.lock.json
+*.dll
+*.exe
+*.app
+*.pdb
+*.cache
+
+# Publish Folders
+wwwroot/lib/
+wwwroot/dist/
+wwwroot/node_modules/
+
+### Logs ###
+*.log
+
+### OS-generated Files ###
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+### Node / Frontend ###
+node_modules/
+dist/
+.npm/
+yarn-error.log
+package-lock.json
+
+### Visual Studio ###
+*.ncrunch*
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+*.idea/
+
+### Temporary Files ###
+*.tmp
+*.temp
+
+### Backup Files ###
+*.bak
+*.backup
+*.old
+
+### Secrets & Keys (IMPORTANT) ###
+appsettings.Development.json
+appsettings.Local.json
+
+### Git ###
+*.orig

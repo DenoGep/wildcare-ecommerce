@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact – WildCare Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="contact-page">
+
+  <!-- NAVBAR -->
+  <header class="site-header">
+    <div class="site-header-inner">
+        <a href="index.html" class="logo">WILDCARE</a>
+
+        <nav class="site-nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="blog.html">Blog</a>
+            <a href="contact.html">Contact</a>
+            <a href="cart.html">Cart 🛒</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+</header>
+
+  <main class="page-wrapper">
+    <section class="page-header">
+      <h1>Contact Us</h1>
+      <p>
+        Questions about the project, donations, or the technical stack?
+        Send us a message.
+      </p>
+    </section>
+
+    <section class="contact-layout">
+      <div class="contact-info">
+        <h2>Project Context</h2>
+        <p>
+          This contact page is part of a university project combining Web
+          Programming and Database Management. In a real deployment, messages
+          from this form could be stored in a database table or sent via email.
+        </p>
+        <p>
+          For now, the form is validated with JavaScript on the client side
+          and shows a confirmation message to simulate a real submission.
+        </p>
+      </div>
+
+      <form id="contactForm" class="contact-form">
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input type="text" id="name" placeholder="Your name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" rows="4" placeholder="Write your message..." required></textarea>
+        </div>
+
+        <button type="submit" class="checkout-btn">Send Message</button>
+        <p id="contactFeedback" class="contact-feedback"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

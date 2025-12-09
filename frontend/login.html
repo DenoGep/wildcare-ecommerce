@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – WildCare Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+
+  <header class="site-header">
+    <div class="site-header-inner">
+        <a href="index.html" class="logo">WILDCARE</a>
+
+        <nav class="site-nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="blog.html">Blog</a>
+            <a href="contact.html">Contact</a>
+            <a href="cart.html">Cart 🛒</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+  </header>
+
+  <main class="login-wrapper">
+    <section class="login-container">
+      <h1>Welcome Back</h1>
+      <p class="login-subtitle">Sign in to your account to continue</p>
+
+      <!-- Login type toggle buttons -->
+      <div class="login-type-toggle">
+        <button type="button" class="login-type-btn active" data-role="customer" id="customerBtn">
+          <span class="btn-icon">👤</span>
+          <span class="btn-text">Customer Login</span>
+        </button>
+        <button type="button" class="login-type-btn" data-role="admin" id="adminBtn">
+          <span class="btn-icon">🔐</span>
+          <span class="btn-text">Admin Login</span>
+        </button>
+      </div>
+
+      <form id="loginForm" class="login-form">
+      
+        <!-- Customer fields -->
+        <div class="form-group customer-field" id="fullNameGroup">
+          <label for="fullName">Full Name</label>
+          <input 
+            type="text" 
+            id="fullName" 
+            name="fullName" 
+            placeholder="John Doe"
+          />
+        </div>
+      
+        <div class="form-group" id="emailGroup">
+          <label for="email" id="emailLabel">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="you@example.com"
+            required 
+          />
+        </div>
+      
+        <div class="form-group customer-field" id="phoneGroup">
+          <label for="phone">Phone Number</label>
+          <input 
+            type="tel" 
+            id="phone" 
+            name="phone" 
+            placeholder="+1 (555) 123-4567"
+          />
+        </div>
+      
+        <div class="form-group admin-field" id="adminPasswordGroup" style="display: none;">
+          <label for="adminPassword">Password</label>
+          <input 
+            type="password" 
+            id="adminPassword" 
+            name="adminPassword" 
+            placeholder="Enter your admin password"
+          />
+        </div>
+      
+        <button type="submit" class="login-btn" id="submitBtn">Sign In as Customer</button>
+        
+        <p id="loginFeedback" class="login-feedback"></p>
+      </form>
+      
+
+      <p class="login-note" id="loginNote">
+        Don't have an account? Your customer account will be created automatically on first login.
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

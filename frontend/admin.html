@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard – WildCare</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="index.html" class="logo">WILDCARE</a>
+        <nav class="site-nav">
+          <a href="index.html">Home</a>
+          <a href="login.html">Login</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="admin-section">
+      <div class="admin-container">
+        <div class="admin-header">
+          <h2>Admin Dashboard</h2>
+          <p id="adminMessage" class="admin-message">Loading...</p>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ORDER #</th>
+              <th>DATE</th>
+              <th>CUSTOMER NAME</th>
+              <th>CUSTOMER EMAIL</th>
+              <th>TOTAL</th>
+              <th>ITEMS</th>
+            </tr>
+          </thead>
+
+          <tbody id="adminOrdersBody">
+            <tr>
+              <td colspan="6" style="text-align:center;">
+                <br />
+                <img src="https://icons.veryicon.com/png/o/internet--web/prejudice/loading-5.png" width="30" />
+                <br />
+                Loading orders...
+                <br /><br />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOBAL JS -->
+    <script src="script.js"></script>
+
+    <!-- INLINE ADMIN DASHBOARD LOGIC -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Inline admin script triggered");
+
+        const adminOrdersBody = document.getElementById("adminOrdersBody");
+        const adminMessage = document.getElementById("adminMessage");
+
+        if (!adminOrdersBody || !adminMessage) {
+          console.error("Admin table elements missing.");
+          return;
+        }
+
+        // ADMIN LOGIN CHECK
+        const adminStored = localStorage.getItem("wildcare_admin");
+        if (!adminStored) {
+          console.warn("No admin login found, redirecting to login...");
+          window.location.href = "login.html";
+          return;
+        }
+
+        try {
+          const admin = JSON.parse(adminStored);
+          // Handle both camelCase and PascalCase from backend
+          const adminUsername = admin.username || admin.Username || "Admin";
+          const adminRole = admin.role || admin.Role || "Admin";
+          
+          adminMessage.textContent =
+            "Logged in as " + adminUsername + " (" + adminRole + ")";
+
+          console.log("🔍 Fetching orders from: http://localhost:5089/api/orders");
+
+          // FETCH ALL ORDERS
+          fetch("http://localhost:5089/api/orders", {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            mode: "cors"
+          })
+            .then((res) => {
+              console.log("📡 Orders fetch status:", res.status, res.statusText);
+              if (!res.ok) {
+                return res.text().then(text => {
+                  console.error("❌ API Error Response:", text);
+                  throw new Error(`API Error: ${res.status} - ${text || res.statusText}`);
+                });
+              }
+              return res.json();
+            })
+            .then((orders) => {
+              console.log("✅ Orders received:", orders);
+              console.log("First order sample:", orders[0]);
+
+              if (!orders || orders.length === 0) {
+                adminOrdersBody.innerHTML =
+                  '<tr><td colspan="6" style="text-align:center; padding: 40px;"><span style="font-size: 24px;">📦</span><br/>No orders found yet.</td></tr>';
+                return;
+            }
+
+            adminOrdersBody.innerHTML = "";
+
+            orders.forEach((o) => {
+              // Handle both camelCase and PascalCase
+              const orderId = o.orderId || o.OrderId;
+              const orderDate = new Date(o.orderDate || o.OrderDate);
+              const customerName = o.customerName || o.CustomerName || "";
+              const customerEmail = o.customerEmail || o.CustomerEmail || "";
+              const totalAmount = o.totalAmount || o.TotalAmount || 0;
+              const itemCount = o.itemCount || o.ItemCount || 0;
+
+              // Validate date
+              if (isNaN(orderDate.getTime())) {
+                console.error("Invalid date for order:", o);
+                return; // Skip invalid orders
+              }
+
+              const formattedDate = orderDate.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              });
+
+              const formattedTime = orderDate.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>#${orderId}</td>
+                <td>
+                  <div>${formattedDate}</div>
+                  <div style="font-size: 12px; opacity: 0.7;">${formattedTime}</div>
+                </td>
+                <td>${customerName}</td>
+                <td>${customerEmail}</td>
+                <td>$${totalAmount.toFixed(2)}</td>
+                <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>
+              `;
+              adminOrdersBody.appendChild(tr);
+            });
+            
+            console.log("✅ Successfully loaded " + orders.length + " order(s)");
+          })
+          .catch((err) => {
+            console.error("❌ Admin orders error:", err);
+            console.error("Error details:", {
+              message: err.message,
+              name: err.name,
+              stack: err.stack
+            });
+            
+            let errorMsg = err.message || "Unknown error";
+            if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+              errorMsg = "Cannot connect to backend API. Make sure it's running at http://localhost:5089";
+            }
+            
+            adminMessage.textContent = "Error: " + errorMsg;
+            adminMessage.style.color = "#c0392b";
+            adminOrdersBody.innerHTML =
+              '<tr><td colspan="6" style="text-align:center; padding: 40px;"><span style="font-size: 24px;">⚠️</span><br/>Failed to load orders: ' + errorMsg + '<br/><br/><button onclick="location.reload()" style="margin-top: 12px; padding: 8px 16px; background: #24563a; color: white; border: none; border-radius: 6px; cursor: pointer;">Retry</button></td></tr>';
+          });
+        } catch (parseErr) {
+          console.error("❌ Error parsing admin data:", parseErr);
+          adminMessage.textContent = "Error: Invalid admin data. Please login again.";
+          adminMessage.style.color = "#c0392b";
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 2000);
+        }
+      });
+    </script>
+  </body>
+</html>

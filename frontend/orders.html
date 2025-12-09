@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders – WildCare Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="orders-page">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="index.html" class="logo">WILDCARE</a>
+      <nav class="site-nav">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html">Cart 🛒</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="orders-wrapper">
+    <section class="orders-container">
+      <div class="orders-header">
+        <h1>My Orders</h1>
+        <p class="orders-subtitle" id="ordersMessage">Loading your order history...</p>
+      </div>
+
+      <div class="orders-table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Items</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orderHistoryBody">
+            <tr>
+              <td colspan="5" class="loading-message">
+                <span class="loading-spinner">⏳</span>
+                Loading orders...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  
+  <!-- INLINE CUSTOMER ORDERS LOGIC -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const orderHistoryBody = document.getElementById("orderHistoryBody");
+      const ordersMessage = document.getElementById("ordersMessage");
+
+      if (!orderHistoryBody || !ordersMessage) {
+        return;
+      }
+
+      const stored = localStorage.getItem("wildcare_customer");
+      if (!stored) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const customer = JSON.parse(stored);
+        const customerName = customer.fullName || customer.FullName || "Customer";
+        const customerEmail = customer.email || customer.Email || "";
+        
+        if (!customerEmail) {
+          console.error("No email found in customer data:", customer);
+          ordersMessage.textContent = "Error: No email found. Please login again.";
+          ordersMessage.className = "orders-subtitle error";
+          orderHistoryBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="error-message">
+                <span class="error-icon">⚠️</span>
+                No email found. Please <a href="login.html">login again</a>.
+              </td>
+            </tr>`;
+          return;
+        }
+        
+        ordersMessage.textContent = `Welcome back, ${customerName}! Here are your recent orders.`;
+        ordersMessage.className = "orders-subtitle";
+
+        console.log("🔍 Fetching orders from: http://localhost:5089/api/orders");
+        console.log("Filtering for customer email:", customerEmail);
+
+        // Fetch all orders (same as admin page)
+        fetch("http://localhost:5089/api/orders", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          mode: "cors"
+        })
+          .then((res) => {
+            console.log("📡 Orders fetch status:", res.status, res.statusText);
+            if (!res.ok) {
+              return res.text().then(text => {
+                console.error("❌ API Error Response:", text);
+                throw new Error(`API Error: ${res.status} - ${text || res.statusText}`);
+              });
+            }
+            return res.json();
+          })
+          .then((orders) => {
+            console.log("✅ Orders received:", orders);
+            
+            // Filter orders by customer email
+            const customerOrders = orders.filter((o) => {
+              const orderEmail = o.customerEmail || o.CustomerEmail || "";
+              return orderEmail.toLowerCase() === customerEmail.toLowerCase();
+            });
+
+            console.log(`✅ Found ${customerOrders.length} order(s) for ${customerEmail}`);
+
+            if (!customerOrders || customerOrders.length === 0) {
+              orderHistoryBody.innerHTML = `
+                <tr>
+                  <td colspan="5" class="empty-message">
+                    <span class="empty-icon">📦</span>
+                    <div>No orders yet. Start shopping to see your orders here!</div>
+                    <a href="shop.html" class="shop-link">Browse Shop</a>
+                  </td>
+                </tr>`;
+              return;
+            }
+
+            orderHistoryBody.innerHTML = "";
+            customerOrders.forEach((o) => {
+              // Handle both camelCase and PascalCase
+              const orderId = o.orderId || o.OrderId;
+              const orderDate = new Date(o.orderDate || o.OrderDate);
+              const totalAmount = o.totalAmount || o.TotalAmount || 0;
+              const itemCount = o.itemCount || o.ItemCount || 0;
+
+              // Validate date
+              if (isNaN(orderDate.getTime())) {
+                console.error("Invalid date for order:", o);
+                return; // Skip invalid orders
+              }
+
+              const formattedDate = orderDate.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              });
+
+              const formattedTime = orderDate.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+
+              const tr = document.createElement("tr");
+              tr.className = "order-row";
+              tr.innerHTML = `
+                <td class="order-id">#${orderId}</td>
+                <td class="order-date">
+                  <div class="date-text">${formattedDate}</div>
+                  <div class="time-text">${formattedTime}</div>
+                </td>
+                <td class="order-total">$${totalAmount.toFixed(2)}</td>
+                <td class="order-items">
+                  <span class="item-badge">${itemCount} item${itemCount !== 1 ? 's' : ''}</span>
+                </td>
+                <td class="order-status">
+                  <span class="status-badge completed">Completed</span>
+                </td>
+              `;
+              orderHistoryBody.appendChild(tr);
+            });
+          })
+          .catch((err) => {
+            console.error("❌ Error loading orders:", err);
+            let errorMsg = err.message || "Unknown error";
+            if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+              errorMsg = "Cannot connect to backend API. Make sure it's running at http://localhost:5089";
+            }
+            ordersMessage.textContent = `Error: ${errorMsg}`;
+            ordersMessage.className = "orders-subtitle error";
+            orderHistoryBody.innerHTML = `
+              <tr>
+                <td colspan="5" class="error-message">
+                  <span class="error-icon">⚠️</span>
+                  <div>Failed to load orders: ${errorMsg}</div>
+                  <button onclick="location.reload()" style="margin-top: 12px; padding: 8px 16px; background: #24563a; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                    Retry
+                  </button>
+                </td>
+              </tr>`;
+          });
+      } catch (parseErr) {
+        console.error("❌ Error parsing customer data:", parseErr);
+        ordersMessage.textContent = "Error: Invalid customer data. Please login again.";
+        ordersMessage.className = "orders-subtitle error";
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

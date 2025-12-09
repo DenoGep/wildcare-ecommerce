@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart – WildCare Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="site-header">
+    <div class="site-header-inner">
+        <a href="index.html" class="logo">WILDCARE</a>
+
+        <nav class="site-nav">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="blog.html">Blog</a>
+            <a href="contact.html">Contact</a>
+            <a href="cart.html">Cart 🛒</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+</header>
+
+  <!-- CART PAGE -->
+  <main class="cart-page">
+    <h1>Your Cart</h1>
+    <p class="cart-subtitle">
+      Review your items before checkout. Every purchase supports wildlife or shelter projects.
+    </p>
+
+    <section class="cart-layout">
+
+      <!-- Cart table -->
+      <div class="cart-table-wrapper">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Animal</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody">
+            <!-- JS will inject cart rows here -->
+          </tbody>
+        </table>
+
+        <p id="emptyCartMessage" class="empty-cart-message">
+          Your cart is empty. Start by adding a product from the shop.
+        </p>
+      </div>
+
+      <!-- Cart summary -->
+      <aside class="cart-summary">
+        <h2>Summary</h2>
+        <p class="summary-line">
+          Items: <span id="cartItemCount">0</span>
+        </p>
+        <p class="summary-line">
+          Total: <span id="cartTotal">$0</span>
+        </p>
+        
+        <!-- Customer Information Form -->
+        <div class="customer-info-section">
+          <h3>Customer Information</h3>
+          <div class="form-group">
+            <label for="customerName">Full Name *</label>
+            <input 
+              type="text" 
+              id="customerName" 
+              name="customerName" 
+              placeholder="John Doe"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="customerEmail">Email Address *</label>
+            <input 
+              type="email" 
+              id="customerEmail" 
+              name="customerEmail" 
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+        </div>
+        
+        <button class="checkout-btn" id="checkoutBtn">
+          Proceed to Checkout
+        </button>
+        <p class="cart-note">
+          This checkout sends your order to an ASP.NET Web API, which stores it in SQL Server.
+        </p>
+        <p id="checkoutFeedback" class="checkout-feedback"></p>
+      </aside>
+
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
